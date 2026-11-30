@@ -22,8 +22,10 @@
   function dow(s){var p=parts(s);return new Date(p.y,p.m,p.d).getDay();}
   function hh(t){return t?String(t).slice(0,5):'';}
   function fascia(g){return g&&g.ora_inizio?hh(g.ora_inizio)+'–'+hh(g.ora_fine):'';}
-  var TIPO={pista:T('Pista per conto mio'),corso:T('Corso di drift')},SOLO={pista:T('solo pista'),corso:T('solo corso')};
-  function solo(g){return g&&g.tipo&&g.tipo!=='entrambi'?SOLO[g.tipo]:'';}
+  // a cosa è dedicata la fascia: lo decide l'admin
+  var TIPO={pista:T('Pista dedicata a te'),corso:T('Dedicata ai corsi')},ICO={pista:'🏁 ',corso:'🎓 '};
+  function tipoG(g){return g&&g.tipo==='corso'?'corso':'pista';}
+  function solo(g){return TIPO[tipoG(g)];}
   function lunga(s){var p=parts(s),g=GIORNI[dow(s)],m=MESI[p.m];return LG==='en'?g+' '+p.d+' '+m:LG==='de'?g+', '+p.d+'. '+m:g+' '+p.d+' '+m.toLowerCase();}
   function nPosti(n){return n+' '+T(n===1?'posto':'posti');}
   // "oggi" a Covo, indipendente dal fuso di chi visita
@@ -137,7 +139,7 @@
       if(sel&&sel.id===g.id)b.classList.add('sel');
       var d=el('span','d',p.d);d.appendChild(el('small',null,MESI_S[p.m]));
       b.appendChild(d);
-      b.appendChild(el('span','t',g.titolo+(fascia(g)?' · '+fascia(g):'')+(solo(g)?' · '+solo(g):'')));
+      b.appendChild(el('span','t',ICO[tipoG(g)]+g.titolo+(fascia(g)?' · '+fascia(g):'')));
       b.appendChild(el('span','m',g.chiusa?T('Chiusa')+' · '+g.motivo_chiusura:euro(g.prezzo_cent)+' · '+(g.posti_liberi<=0?T('Completo'):nPosti(g.posti_liberi))));
       b.addEventListener('click',function(){scegli(g,true);});
       li.appendChild(b);ul.appendChild(li);
@@ -197,24 +199,14 @@
     if(gs.length>1)gs.forEach(function(g){
       var l=el('label','chip'),i=el('input');i.type='radio';i.name='turno';i.checked=g.id===sel.id;i.disabled=g.chiusa||g.posti_liberi<=0;
       i.addEventListener('change',function(){scegli(g,false);});
-      l.appendChild(i);var nome=(fascia(g)||g.titolo)+(solo(g)?' · '+solo(g):'');
+      l.appendChild(i);var nome=ICO[tipoG(g)]+(fascia(g)||g.titolo)+' · '+solo(g);
       l.appendChild(el('span',null,nome+(g.chiusa?' ('+T('Chiusa').toLowerCase()+')':g.posti_liberi<=0?' ('+T('Completo').toLowerCase()+')':' · '+nPosti(g.posti_liberi))));row.appendChild(l);
     });
     tipi();
     conti();
   }
-  // pista per conto tuo o corso: se la fascia ne permette uno solo, resta solo quello
-  function tipi(){
-    var t=sel.tipo||'entrambi',box=$('pkTipo'),nota=$('pkTipoSolo');
-    [].forEach.call(box.querySelectorAll('input[name=tipo]'),function(i){
-      var ok=t==='entrambi'||t===i.value;i.disabled=!ok;i.parentNode.hidden=!ok;if(!ok&&i.checked)i.checked=false;
-    });
-    if(t!=='entrambi')box.querySelector('input[value='+t+']').checked=true;
-    else if(!box.querySelector('input[name=tipo]:checked'))box.querySelector('input[value=pista]').checked=true;
-    nota.hidden=t==='entrambi';
-    nota.textContent=t==='corso'?T('In questa fascia c\'è solo il corso.'):t==='pista'?T('In questa fascia la pista è solo per giri liberi.'):'';
-  }
-  function tipoScelto(){var i=$('pkTipo').querySelector('input[name=tipo]:checked');return i?i.value:'pista';}
+  // etichetta della fascia scelta (pista dedicata / corsi)
+  function tipi(){var p=$('pkTipo'),t=tipoG(sel);p.textContent=ICO[t]+TIPO[t];p.className='pk-tipo t-'+t;p.hidden=false;}
   function conti(){
     posti=Math.max(1,Math.min(posti,sel.posti_liberi));
     $('postiVal').textContent=posti;
@@ -239,11 +231,11 @@
     var btn=$('prenBtn'),testo=btn.textContent;
     btn.disabled=true;btn.textContent='Un attimo…';
     function fine(){btn.disabled=false;btn.textContent=testo;}
-    var scelta=sel,tipo=tipoScelto();
+    var scelta=sel,tipo=tipoG(sel);
     fetch(SB_URL+'/rest/v1/rpc/prenota_posti',{
       method:'POST',
       headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
-      body:JSON.stringify({p_giornata:scelta.id,p_nome:nome,p_email:email,p_telefono:tel,p_posti:posti,p_tipo:tipo})
+      body:JSON.stringify({p_giornata:scelta.id,p_nome:nome,p_email:email,p_telefono:tel,p_posti:posti})
     }).then(function(r){
       return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});
     }).then(function(x){
@@ -255,7 +247,6 @@
         carica();return;
       }
       if(msg.indexOf('posti_esauriti')>-1){errore('Qualcuno ha appena preso gli ultimi posti. Ho aggiornato il calendario: controlla quanti ne restano.');carica();return;}
-      if(msg.indexOf('tipo_non_disponibile')>-1){errore('In questa fascia non si può prenotare quello che hai scelto. Ho aggiornato il calendario.');carica();return;}
       if(msg.indexOf('giornata_non_trovata')>-1){errore('Questa giornata non è più prenotabile. Ho aggiornato il calendario.');carica();return;}
       errore('Non sono riuscito a salvare la prenotazione. Riprova tra poco.');
     }).catch(function(){

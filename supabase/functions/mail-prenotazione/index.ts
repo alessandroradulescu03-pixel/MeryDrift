@@ -56,7 +56,7 @@ const MONO = "'JetBrains Mono',Menlo,Consolas,'Courier New',monospace";
 type Rec = Record<string, unknown>;
 type Giornata = { data: string; titolo: string; prezzo_cent: number; posti_totali: number; ora_inizio?: string | null; ora_fine?: string | null };
 const fascia = (g: Giornata) => g.ora_inizio && g.ora_fine ? `${String(g.ora_inizio).slice(0, 5)}–${String(g.ora_fine).slice(0, 5)}` : "";
-const tipoTesto = (t: unknown) => t === "corso" ? "Corso di drift" : "Pista per conto proprio";
+const tipoTesto = (t: unknown) => t === "corso" ? "Dedicata ai corsi" : "Pista dedicata (giri per conto proprio)";
 
 const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
   "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -224,7 +224,7 @@ export function mailCliente(p: Rec, g: Giornata) {
 <tr><td class="px" style="padding:10px 36px 4px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 ${riga("Prenotato da", esc(p.nome))}
-${riga("Cosa fai", tipoTesto(p.tipo))}
+${riga("Fascia", tipoTesto(p.tipo))}
 ${riga("Posti", `${posti}`)}
 ${riga("Prezzo a persona", euro(g.prezzo_cent))}
 ${riga(pagata ? "Pagato online" : "Totale", `<span style="font-family:${DISPLAY};font-size:26px;font-weight:900;color:${pagata ? VERDE : FUMO}">${totale}</span>`, true)}
@@ -260,7 +260,7 @@ Ciao ${String(p.nome).trim()}, ci vediamo in pista!
 
 Giornata: ${g.titolo}
 Data: ${dataLunga(g.data)} (${fascia(g) ? `fascia ${fascia(g)}` : `orari pista ${ORARI}`})
-Cosa fai: ${tipoTesto(p.tipo)}
+Fascia: ${tipoTesto(p.tipo)}
 Posti: ${posti}
 ${pagata ? "Pagato online" : "Totale"}: ${totale}
 ${pagata ? "Pagamento ricevuto." : "Il pagamento si fa direttamente in pista."}
@@ -306,7 +306,7 @@ ${riga("Telefono", tel ? `<a href="${telLink}" style="color:${FUMO};text-decorat
 ${riga("Email", `<a href="mailto:${esc(p.email)}" style="color:${FUMO};text-decoration:none">${esc(p.email)}</a>`)}
 ${riga("Giornata", esc(g.titolo))}
 ${riga("Data", esc(dataLunga(g.data) + (fascia(g) ? ` · ${fascia(g)}` : "")))}
-${riga("Cosa fa", tipoTesto(p.tipo))}
+${riga("Fascia", tipoTesto(p.tipo))}
 ${riga("Posti", `${posti}`)}
 ${riga(pagata ? "Pagato online" : "Da incassare", `<span style="font-family:${DISPLAY};font-size:26px;font-weight:900;color:${pagata ? VERDE : GIALLO}">${euro(posti * g.prezzo_cent)}</span>`)}
 ${riga("Arrivata il", esc(oraRoma(String(p.creata_il ?? new Date().toISOString()))), true)}
@@ -344,7 +344,7 @@ ${String(p.nome).trim()} ha prenotato ${posti} ${posti === 1 ? "posto" : "posti"
 Telefono: ${tel || "—"}
 Email: ${p.email}
 Giornata: ${g.titolo}${fascia(g) ? ` · ${fascia(g)}` : ""}
-Cosa fa: ${tipoTesto(p.tipo)}
+Fascia: ${tipoTesto(p.tipo)}
 ${pagata ? "Pagato online" : "Da incassare"}: ${euro(posti * g.prezzo_cent)}
 
 La giornata: ${occupati} su ${g.posti_totali} posti prenotati, ne restano ${liberi}.

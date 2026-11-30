@@ -91,9 +91,6 @@ button.cd.closed i{color:#ffc65c}
 .closed-note b{display:block;color:#ffc65c;font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
 .closed-note a{color:var(--blue-hi)}
 
-/* pista per conto tuo / corso */
-.tipo .chip span{flex-wrap:wrap;align-content:center;row-gap:2px}
-.tipo .chip span b{font-weight:700}
-.tipo .chip span small{flex-basis:100%;padding-left:28px;font-weight:400;font-size:13.5px;color:var(--ash)}
-.tipo .chip[hidden]{display:none}
-.tipo-solo{margin:10px 0 0;font-size:14.5px;color:var(--ash)}
+/* a cosa è dedicata la fascia (lo decide l'admin) */
+.pk-tipo{display:inline-block;margin:10px 0 0;font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--kerb);color:var(--smoke);background:rgba(236,30,143,.12)}
+.pk-tipo.t-corso{border-color:var(--blue-hi,#5b6cff);background:rgba(91,108,255,.14)}

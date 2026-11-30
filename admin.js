@@ -14,9 +14,9 @@
   function euro(c){return '€ '+(c%100?(c/100).toFixed(2).replace('.',','):String(c/100));}
   function hh(t){return t?String(t).slice(0,5):'';}
   function fascia(g){return g&&g.ora_inizio?hh(g.ora_inizio)+'–'+hh(g.ora_fine):'';}
-  var TIPI={entrambi:'Pista libera e corso',pista:'Solo pista libera',corso:'Solo corso'};
-  var TIPO_P={pista:'🏁 Pista per conto suo',corso:'🎓 Corso'};
-  function tipoP(x){return x.tipo==='corso'?'corso':'pista';}
+  // a cosa è dedicata la fascia: lo sceglie l'admin, sul sito si vede così
+  var TIPI={pista:'🏁 Pista dedicata (giri per conto proprio)',corso:'🎓 Dedicata ai corsi'};
+  function tipoG(g){return g.tipo==='corso'?'corso':'pista';}
   function min(t){var p=String(t).split(':');return +p[0]*60+(+p[1]||0);}
   function hm(m){return pad(Math.floor(m/60)%24)+':'+pad(m%60);}
   function parts(s){var p=s.split('-');return {y:+p[0],m:+p[1]-1,d:+p[2]};}
@@ -129,7 +129,7 @@
     var t=el('div');
     t.appendChild(el('h2',null,giorno(g.data)));
     if(fascia(g))t.appendChild(el('p','ad-day-time','🕒 '+fascia(g)));
-    t.appendChild(el('p','ad-day-tipo t-'+(g.tipo||'entrambi'),TIPI[g.tipo||'entrambi']));
+    t.appendChild(el('p','ad-day-tipo t-'+tipoG(g),TIPI[tipoG(g)]));
     t.appendChild(el('p','ad-day-name',g.titolo+' · '+euro(g.prezzo_cent)+' a persona'));
     head.appendChild(t);
     var num=el('div','ad-count');
@@ -162,8 +162,6 @@
       var ul=el('ul','ad-people');
       valide.forEach(function(x){ul.appendChild(persona(g,x));});
       card.appendChild(ul);
-      var np=valide.filter(function(x){return tipoP(x)==='pista';}).reduce(function(s,x){return s+x.posti;},0),nc=valide.filter(function(x){return tipoP(x)==='corso';}).reduce(function(s,x){return s+x.posti;},0);
-      if(!cerca)card.appendChild(el('p','ad-split','🏁 Pista per conto proprio: '+posti(np)+'  ·  🎓 Corso: '+posti(nc)));
       if(!cerca){var daInc=valide.filter(function(x){return !pagata(x);}).reduce(function(s,x){return s+x.posti*g.prezzo_cent;},0);
       var inc=el('p','ad-money');
       inc.appendChild(document.createTextNode(daInc?'Ancora da incassare: ':'Hanno pagato tutti '));
@@ -175,7 +173,7 @@
       dt.appendChild(el('summary',null,'Prenotazioni annullate ('+annullate.length+')'));
       if(cerca&&!valide.length)dt.open=true;
       var ula=el('ul');
-      annullate.forEach(function(x){ula.appendChild(el('li',null,x.nome+' · '+posti(x.posti)+' · '+(tipoP(x)==='corso'?'corso':'pista')+' · '+(x.telefono||'')));});
+      annullate.forEach(function(x){ula.appendChild(el('li',null,x.nome+' · '+posti(x.posti)+' · '+(x.telefono||'')));});
       dt.appendChild(ula);card.appendChild(dt);
     }
 
@@ -196,7 +194,6 @@
     var li=el('li','ad-person'+(pagata(x)?' paid':''));
     var info=el('div','ad-p-info');
     info.appendChild(el('p','ad-p-name',x.nome));
-    info.appendChild(el('p','ad-p-tipo t-'+tipoP(x),TIPO_P[tipoP(x)]));
     info.appendChild(el('p','ad-p-seats',posti(x.posti)+' · '+euro(x.posti*g.prezzo_cent)));
     if(x.creata_il)info.appendChild(el('p','ad-p-when','🕒 Ha prenotato '+quando(x.creata_il)));
     li.appendChild(info);
@@ -249,8 +246,8 @@
     var pr=campo('Prezzo a persona (in euro)',String(g.prezzo_cent/100).replace('.',','),'text',{inputmode:'decimal'});
     var oi=campo('Dalle ore (vuoto = tutto il giorno)',hh(g.ora_inizio),'time',{step:'300'});
     var of=campo('Alle ore',hh(g.ora_fine),'time',{step:'300'});
-    var wt=el('div','field'),lt=el('label',null,'Cosa si può prenotare'),st=el('select');st.id='e-'+g.id+'-tipo';lt.htmlFor=st.id;
-    Object.keys(TIPI).forEach(function(k){var o=el('option',null,TIPI[k]);o.value=k;if((g.tipo||'entrambi')===k)o.selected=true;st.appendChild(o);});
+    var wt=el('div','field'),lt=el('label',null,'A cosa è dedicata'),st=el('select');st.id='e-'+g.id+'-tipo';lt.htmlFor=st.id;
+    Object.keys(TIPI).forEach(function(k){var o=el('option',null,TIPI[k]);o.value=k;if(tipoG(g)===k)o.selected=true;st.appendChild(o);});
     wt.appendChild(lt);wt.appendChild(st);box.appendChild(wt);
     f.appendChild(box);
     var err=el('p','ad-err');err.hidden=true;err.setAttribute('role','alert');f.appendChild(err);
@@ -291,7 +288,7 @@
       if(c===null){err.textContent='Il prezzo non è scritto bene. Scrivi solo il numero, per esempio 50.';err.hidden=false;return;}
       var a=oi.value,b=of.value;
       if(!!a!==!!b){err.textContent='Scrivi sia l\'ora di inizio sia quella di fine (oppure lasciale vuote tutte e due).';err.hidden=false;return;}
-      if(st.value!=='entrambi'&&g.prenotazioni.some(function(x){return (x.stato==='confermata'||x.stato==='pagata')&&tipoP(x)!==st.value;})){err.textContent='Ci sono già persone prenotate per '+(st.value==='corso'?'la pista libera':'il corso')+': prima annulla quelle prenotazioni oppure lascia "Pista libera e corso".';err.hidden=false;return;}
+      if(st.value!==tipoG(g)&&valideG(g).length&&!confirm('Ci sono già persone prenotate in questa fascia. Vuoi davvero cambiarla in «'+TIPI[st.value].replace(/^\S+\s/,'')+'»? Ricordati di avvisarle.'))return;
       if(a&&min(b)<=min(a)){err.textContent='L\'ora di fine deve venire dopo quella di inizio.';err.hidden=false;return;}
       var o=occupati(g);
       if(n<o){err.textContent='Ci sono già '+o+' posti prenotati: i posti in tutto non possono essere meno di '+o+'.';err.hidden=false;return;}
@@ -327,11 +324,13 @@
 
   // ---------- nuova giornata (con fasce orarie) ----------
   // ogni fascia diventa una riga di "giornate" con i suoi posti; nessuna fascia = tutto il giorno
-  function rigaFascia(da,a){
+  function rigaFascia(da,a,tipo){
     var r=el('div','ad-fascia');
     var i1=el('input');i1.type='time';i1.step='300';i1.value=da||'';i1.setAttribute('aria-label','Dalle ore');
     var i2=el('input');i2.type='time';i2.step='300';i2.value=a||'';i2.setAttribute('aria-label','Alle ore');
-    r.appendChild(el('span','ad-f-lab','Dalle'));r.appendChild(i1);r.appendChild(el('span','ad-f-lab','alle'));r.appendChild(i2);
+    var sl=el('select');sl.setAttribute('aria-label','A cosa è dedicata la fascia');
+    Object.keys(TIPI).forEach(function(k){var o=el('option',null,TIPI[k]);o.value=k;sl.appendChild(o);});sl.value=tipo||$('ng-tipo').value;
+    r.appendChild(el('span','ad-f-lab','Dalle'));r.appendChild(i1);r.appendChild(el('span','ad-f-lab','alle'));r.appendChild(i2);r.appendChild(sl);
     r.appendChild(btn('ad-link danger','Togli',function(){r.remove();contaFasce();}));
     $('ng-fasce').appendChild(r);contaFasce();return r;
   }
@@ -339,14 +338,15 @@
   function contaFasce(){
     var n=righeFasce().length;
     $('ng-fasce-vuoto').hidden=n>0;
+    $('ng-tipo-lab').textContent=n?'A cosa è dedicata? (vale per le nuove fasce, poi puoi cambiarla in ognuna)':'A cosa è dedicata?';
     $('ng-posti-lab').textContent=n>1?'Quanti posti per ogni fascia?':'Quanti posti?';
   }
   $('ng-addFascia').addEventListener('click',function(){
     // la nuova fascia parte dove finisce l'ultima e dura uguale
-    var rs=righeFasce(),last=rs[rs.length-1],da='',a='';
+    var rs=righeFasce(),last=rs[rs.length-1],da='',a='',tp=last?last.querySelector('select').value:'';
     if(last){var x=last.querySelectorAll('input');if(x[0].value&&x[1].value){var d=min(x[1].value)-min(x[0].value);da=x[1].value;if(min(da)+d<24*60)a=hm(min(da)+d);}}
     else{da='10:00';a='12:00';}
-    var r=rigaFascia(da,a);r.querySelector('input').focus();
+    var r=rigaFascia(da,a,tp);r.querySelector('input').focus();
   });
   $('btnNuova').addEventListener('click',function(){
     $('nuovaForm').hidden=false;
@@ -371,11 +371,11 @@
       if(!a&&!b)continue;
       if(!a||!b)return no('Nella fascia '+(i+1)+' manca un orario: scrivi sia l\'inizio sia la fine.');
       if(min(b)<=min(a))return no('Nella fascia '+(i+1)+' l\'ora di fine deve venire dopo quella di inizio.');
-      fasce.push({a:a,b:b});
+      fasce.push({a:a,b:b,t:rs[i].querySelector('select').value});
     }
     fasce.sort(function(x,y){return min(x.a)-min(y.a);});
     for(var k=1;k<fasce.length;k++)if(min(fasce[k].a)<min(fasce[k-1].b))return no('Le fasce '+fasce[k-1].a+'–'+fasce[k-1].b+' e '+fasce[k].a+'–'+fasce[k].b+' si sovrappongono.');
-    var righe=(fasce.length?fasce:[null]).map(function(f){return {data:data,titolo:t,tipo:$('ng-tipo').value,posti_totali:n,prezzo_cent:c,ora_inizio:f?f.a:null,ora_fine:f?f.b:null};});
+    var righe=(fasce.length?fasce:[null]).map(function(f){return {data:data,titolo:t,tipo:f?f.t:$('ng-tipo').value,posti_totali:n,prezzo_cent:c,ora_inizio:f?f.a:null,ora_fine:f?f.b:null};});
     var r=await sb.from('giornate').insert(righe);
     if(r.error)return no('Non sono riuscito a salvarla. Riprova.');
     $('nuovaForm').hidden=true;$('ng-data').value='';
@@ -384,26 +384,27 @@
   });
 
   // ---------- stampa ed Excel ----------
+  function valideG(g){return g.prenotazioni.filter(function(x){return x.stato==='confermata'||x.stato==='pagata';});}
   function righe(g){return g.prenotazioni.filter(function(x){return x.stato==='confermata'||x.stato==='pagata';});}
   function stampa(g){
     var s=$('stampa');s.textContent='';
     s.appendChild(el('h1',null,'Mery Drift · '+giornoAnno(g.data)+(fascia(g)?' · '+fascia(g):'')));
-    s.appendChild(el('p',null,g.titolo+' · Posti prenotati: '+occupati(g)+' su '+g.posti_totali));
+    s.appendChild(el('p',null,TIPI[tipoG(g)].replace(/^\S+\s/,'')+' · '+g.titolo+' · Posti prenotati: '+occupati(g)+' su '+g.posti_totali));
     var tb=el('table'),hr=el('tr');
-    ['N.','Nome','Telefono','Cosa fa','Posti','Da pagare','Presente'].forEach(function(h){hr.appendChild(el('th',null,h));});
+    ['N.','Nome','Telefono','Posti','Da pagare','Presente'].forEach(function(h){hr.appendChild(el('th',null,h));});
     tb.appendChild(hr);
     righe(g).forEach(function(x,i){
       var tr=el('tr');
-      [i+1,x.nome,x.telefono||'',tipoP(x)==='corso'?'Corso':'Pista',x.posti,pagata(x)?'Pagato':euro(x.posti*g.prezzo_cent),'☐'].forEach(function(v){tr.appendChild(el('td',null,v));});
+      [i+1,x.nome,x.telefono||'',x.posti,pagata(x)?'Pagato':euro(x.posti*g.prezzo_cent),'☐'].forEach(function(v){tr.appendChild(el('td',null,v));});
       tb.appendChild(tr);
     });
     s.appendChild(tb);
     window.print();
   }
   function esporta(g){
-    var r=[['Data','Fascia oraria','Giornata','Nome','Telefono','Email','Cosa fa','Posti','Importo','Pagato','Prenotata il']];
+    var r=[['Data','Fascia oraria','Dedicata a','Giornata','Nome','Telefono','Email','Posti','Importo','Pagato','Prenotata il']];
     righe(g).forEach(function(x){
-      r.push([giornoAnno(g.data),fascia(g)||'Tutto il giorno',g.titolo,x.nome,x.telefono||'',x.email,tipoP(x)==='corso'?'Corso':'Pista per conto proprio',x.posti,(x.posti*g.prezzo_cent/100).toFixed(2).replace('.',','),x.stato==='pagata'?'Sì, online':x.pagato_in_pista?'Sì':'No',quando(x.creata_il)]);
+      r.push([giornoAnno(g.data),fascia(g)||'Tutto il giorno',tipoG(g)==='corso'?'Corsi':'Pista per conto proprio',g.titolo,x.nome,x.telefono||'',x.email,x.posti,(x.posti*g.prezzo_cent/100).toFixed(2).replace('.',','),x.stato==='pagata'?'Sì, online':x.pagato_in_pista?'Sì':'No',quando(x.creata_il)]);
     });
     var csv='﻿'+r.map(function(row){return row.map(function(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(';');}).join('\r\n');
     var a=el('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));

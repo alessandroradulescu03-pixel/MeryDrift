@@ -67,6 +67,7 @@
           <div class="pick">
             <p class="eyebrow">Data scelta</p>
             <h3 id="pkDate"></h3>
+            <p class="pk-tipo" id="pkTipo" hidden></p>
             <div class="pick-kv">
               <div><span>Prezzo a persona <small>IVA incl.</small></span><b id="pkPrice"></b></div>
               <div><span>Posti liberi</span><b id="pkSeats"></b></div>
@@ -76,15 +77,6 @@
           <fieldset id="pkTurni" hidden>
             <legend>Turno</legend>
             <div class="chip-row" id="pkTurniRow"></div>
-          </fieldset>
-
-          <fieldset id="pkTipo" class="tipo">
-            <legend>Cosa vuoi fare?</legend>
-            <div class="chip-row">
-              <label class="chip"><input type="radio" name="tipo" value="pista" checked><span><b>Pista per conto mio</b><small>Giri liberi con la tua auto</small></span></label>
-              <label class="chip"><input type="radio" name="tipo" value="corso"><span><b>Corso di drift</b><small>Con l'istruttore della scuola</small></span></label>
-            </div>
-            <p class="tipo-solo" id="pkTipoSolo" hidden></p>
           </fieldset>
 
           <div class="field">

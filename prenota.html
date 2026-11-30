@@ -14,7 +14,7 @@
 <nav class="nav" aria-label="Menu principale">
   <div class="wrap">
     <a href="./" class="logo"><img src="logo-sm.webp" alt="Mery Drift" width="120" height="48"></a>
-    <ul id="menu"><li><a href="./">Home</a></li><li><a href="pista.html">La pista</a></li><li><a href="scuola.html">Scuola</a></li><li><a href="noleggio.html">Noleggio</a></li><li><a href="pista.html#accessi">Prezzi</a></li><li><a href="orari.html">Orari e mappa</a></li></ul>
+    <ul id="menu"><li><a href="./">Home</a></li><li><a href="pista.html">La pista</a></li><li><a href="scuola.html">Scuola</a></li><li><a href="noleggio.html">Noleggio</a></li><li><a href="pista.html#accessi">Accessi</a></li><li><a href="orari.html">Orari e mappa</a></li></ul>
     <a href="prenota.html" class="btn sm" aria-current="page">Prenota</a>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">MENU</button>
   </div>
@@ -76,6 +76,15 @@
           <fieldset id="pkTurni" hidden>
             <legend>Turno</legend>
             <div class="chip-row" id="pkTurniRow"></div>
+          </fieldset>
+
+          <fieldset id="pkTipo" class="tipo">
+            <legend>Cosa vuoi fare?</legend>
+            <div class="chip-row">
+              <label class="chip"><input type="radio" name="tipo" value="pista" checked><span><b>Pista per conto mio</b><small>Giri liberi con la tua auto</small></span></label>
+              <label class="chip"><input type="radio" name="tipo" value="corso"><span><b>Corso di drift</b><small>Con l'istruttore della scuola</small></span></label>
+            </div>
+            <p class="tipo-solo" id="pkTipoSolo" hidden></p>
           </fieldset>
 
           <div class="field">
@@ -148,7 +157,8 @@
     <div class="copy"><span><a href="privacy.html">Privacy</a> · <a href="condizioni.html">Condizioni di prenotazione</a></span><span>In collaborazione con Padania Tuning</span></div>
   </div>
 </footer>
-<div class="mbar"><a href="pista.html#accessi" class="btn ghost">Prezzi</a><a href="https://www.instagram.com/merydrift/" class="btn" target="_blank" rel="noopener">Contattaci</a></div>
+<div class="mbar"><a href="pista.html#accessi" class="btn ghost">Accessi</a><a href="https://www.instagram.com/merydrift/" class="btn" target="_blank" rel="noopener">Contattaci</a></div>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 <script src="prenota.js"></script>
 </body>

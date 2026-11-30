@@ -547,3 +547,31 @@ h2 .slant{color:inherit}
 .legal-body .upd{font-family:var(--font-mono);font-size:12px;color:var(--ash);letter-spacing:.08em;text-transform:uppercase;margin-top:44px}
 .legal-body [data-legal],.legal-bar [data-legal]{background:rgba(255,198,92,.12);outline:1px dashed #ffc65c;padding:0 3px}
 @media (max-width:860px){.legal .wrap{grid-template-columns:1fr}.legal-toc{position:static}}
+
+/* selettore lingua (i18n.js) — dopo "Orari e mappa" */
+.nav .lang{position:relative;display:flex;align-items:center}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--smoke);background:none;border:1px solid var(--line);padding:7px 10px;cursor:pointer;transition:border-color .15s}
+.lang-btn>span{display:inline-flex;align-items:center;gap:7px}
+.lang-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.lang-btn i{font-style:normal;font-size:9px;transition:transform .2s}
+.lang-btn:hover,.lang.open .lang-btn{border-color:var(--kerb)}
+.lang.open .lang-btn i{transform:rotate(180deg)}
+.lang-menu{position:absolute;right:0;top:calc(100% + 12px);min-width:180px;display:none;flex-direction:column;background:var(--asphalt);border:1px solid var(--line);border-top:3px solid var(--kerb);padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:60}
+.lang.open .lang-menu{display:flex}
+.lang-menu button{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--smoke);padding:10px 12px;cursor:pointer;font-family:var(--font-body);font-size:15px}
+.lang-menu button b{font-family:var(--font-mono);font-weight:500;font-size:12px;letter-spacing:.1em;color:var(--ash);width:24px}
+.lang-menu button:hover{background:var(--tarmac)}
+.lang-menu button.on{background:rgba(236,30,143,.14)}
+.lang-menu button.on b{color:var(--kerb)}
+@media (max-width:880px){
+  .nav .lang{display:block;padding:14px var(--gutter-r) 18px var(--gutter-l);border-top:1px solid var(--line)}
+  .nav .lang-btn{display:none}
+  .nav .lang-menu{position:static;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;background:none;border:0;padding:0;box-shadow:none;min-width:0}
+  .nav .lang-menu button{width:auto;border:1px solid var(--line);padding:10px 16px}
+  .nav .lang-menu button span{display:none}
+  .nav .lang-menu button b{width:auto;font-size:13px;color:var(--smoke)}
+  .nav .lang-menu button.on{border-color:var(--kerb)}
+}
+.nav ul a{white-space:nowrap}
+@media (min-width:881px) and (max-width:1200px){.nav ul{gap:14px}.nav ul a{font-size:13px;letter-spacing:.04em}}
+.legal-lang{margin:0 0 24px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--kerb);color:var(--smoke);font-size:15px}

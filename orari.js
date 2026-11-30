@@ -1,6 +1,8 @@
 (function(){
-  var names=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
-  var full=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+  var T=window.MD_T||function(s,v){return String(s).replace(/\{(\w+)\}/g,function(m,k){return v&&v[k]!=null?v[k]:m;});};
+  var LG=window.MD_LANG||'it';
+  var names={it:['Dom','Lun','Mar','Mer','Gio','Ven','Sab'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],de:['So','Mo','Di','Mi','Do','Fr','Sa'],fr:['Dim','Lun','Mar','Mer','Jeu','Ven','Sam']}[LG]||['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+  var full={it:['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],de:['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],fr:['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi']}[LG]||['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
   var chip={0:'9–17',2:'9–17',3:'9–17',4:'9–17',5:'9–17',6:'9–17'};
   var lng={0:'9:00 – 17:00',2:'9:00 – 17:00',3:'9:00 – 17:00',4:'9:00 – 17:00',5:'9:00 – 17:00',6:'9:00 – 17:00'};
   // ora di Covo (Europe/Rome), indipendente dal fuso di chi visita
@@ -22,22 +24,22 @@
   }
   function status(){
     var now=romeNow(),st=document.getElementById('tdState'),tx=document.getElementById('tdText');
-    document.getElementById('tdLab').textContent='Oggi · '+full[now.d];
+    document.getElementById('tdLab').textContent=T('Oggi')+' · '+full[now.d];
     var html='';
     [1,2,3,4,5,6,0].forEach(function(n){
-      html+='<li class="'+(closed(n)?'c':'')+(n===now.d?' now':'')+'">'+names[n]+'<b>'+(closed(n)?'chiuso':chip[n])+'</b></li>';
+      html+='<li class="'+(closed(n)?'c':'')+(n===now.d?' now':'')+'">'+names[n]+'<b>'+(closed(n)?T('chiuso'):chip[n])+'</b></li>';
     });
     wk.innerHTML=html;
     function set(word,cls,text){st.textContent=word;st.className='state x '+cls;tx.textContent=text}
     if(!closed(now.d)&&now.m>=OPEN&&now.m<CLOSE){
       var left=CLOSE-now.m;
-      if(left<=60)set('Aperti','soon','Chiude tra '+left+' min, alle 17:00.');
-      else set('Aperti','open','Fino alle 17:00. Pioggia o eventi? Guarda Instagram.');
+      if(left<=60)set(T('Aperti'),'soon',T('Chiude tra {n} min, alle 17:00.',{n:left}));
+      else set(T('Aperti'),'open',T('Fino alle 17:00. Pioggia o eventi? Guarda Instagram.'));
     }else if(!closed(now.d)&&now.m<OPEN){
-      set('Chiusi','closed','Apre oggi alle 9:00.');
+      set(T('Chiusi'),'closed',T('Apre oggi alle 9:00.'));
     }else{
       var nx=nextOpen(now.d);
-      set('Chiusi','closed','Riapre '+(nx.i===1?'domani, '+full[nx.n]:full[nx.n])+', alle 9:00.');
+      set(T('Chiusi'),'closed',T(nx.i===1?'Riapre domani, {g}, alle 9:00.':'Riapre {g}, alle 9:00.',{g:full[nx.n]}));
     }
   }
   if(wk){status();setInterval(status,30000);}

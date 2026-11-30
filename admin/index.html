@@ -56,8 +56,16 @@
         <div class="ad-fields">
           <div class="field"><label for="ng-data">Che giorno?</label><input id="ng-data" type="date" required></div>
           <div class="field"><label for="ng-titolo">Nome della giornata</label><input id="ng-titolo" type="text" value="Open day drift" maxlength="60" required></div>
-          <div class="field"><label for="ng-posti">Quanti posti?</label><input id="ng-posti" type="number" min="1" max="500" value="20" inputmode="numeric" required></div>
+          <div class="field"><label for="ng-posti" id="ng-posti-lab">Quanti posti?</label><input id="ng-posti" type="number" min="1" max="500" value="20" inputmode="numeric" required></div>
           <div class="field"><label for="ng-prezzo">Prezzo a persona (in euro)</label><input id="ng-prezzo" type="text" value="50" inputmode="decimal" required></div>
+          <div class="field"><label for="ng-tipo">Cosa si può prenotare?</label><select id="ng-tipo"><option value="entrambi" selected>Pista libera e corso</option><option value="pista">Solo pista libera</option><option value="corso">Solo corso</option></select></div>
+        </div>
+        <div class="ad-fasce">
+          <h3>Fasce orarie</h3>
+          <p class="ad-hint">Ogni fascia ha i suoi posti e si prenota a parte. Se non aggiungi fasce, la giornata vale tutto il giorno.</p>
+          <div id="ng-fasce"></div>
+          <p class="ad-hint" id="ng-fasce-vuoto">Nessuna fascia: tutto il giorno.</p>
+          <button type="button" class="ad-btn" id="ng-addFascia">+ Aggiungi una fascia oraria</button>
         </div>
         <p class="ad-err" id="nuovaErr" role="alert" hidden></p>
         <div class="ad-row-btns">

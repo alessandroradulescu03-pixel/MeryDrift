@@ -54,7 +54,9 @@ const MONO = "'JetBrains Mono',Menlo,Consolas,'Courier New',monospace";
 
 // ---------- utilità ----------
 type Rec = Record<string, unknown>;
-type Giornata = { data: string; titolo: string; prezzo_cent: number; posti_totali: number };
+type Giornata = { data: string; titolo: string; prezzo_cent: number; posti_totali: number; ora_inizio?: string | null; ora_fine?: string | null };
+const fascia = (g: Giornata) => g.ora_inizio && g.ora_fine ? `${String(g.ora_inizio).slice(0, 5)}–${String(g.ora_fine).slice(0, 5)}` : "";
+const tipoTesto = (t: unknown) => t === "corso" ? "Corso di drift" : "Pista per conto proprio";
 
 const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
   "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -72,13 +74,15 @@ const oraRoma = (ts: string) => {
     return new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(ts));
   } catch { return ""; }
 };
-const linkCalendario = (data: string, titolo: string, posti: number) => {
+const linkCalendario = (data: string, titolo: string, posti: number, g?: Giornata) => {
   const { y, m, d } = parti(data);
+  const ymd = data.replace(/-/g, ""), hms = (t: string) => String(t).slice(0, 5).replace(":", "") + "00";
   const f = (dt: Date) => dt.toISOString().slice(0, 10).replace(/-/g, "");
   const p = new URLSearchParams({
     action: "TEMPLATE",
     text: `Mery Drift · ${titolo}`,
-    dates: `${f(new Date(Date.UTC(y, m - 1, d)))}/${f(new Date(Date.UTC(y, m - 1, d + 1)))}`,
+    dates: g && g.ora_inizio && g.ora_fine ? `${ymd}T${hms(g.ora_inizio)}/${ymd}T${hms(g.ora_fine)}` : `${f(new Date(Date.UTC(y, m - 1, d)))}/${f(new Date(Date.UTC(y, m - 1, d + 1)))}`,
+    ctz: "Europe/Rome",
     details: `${posti} ${posti === 1 ? "posto prenotato" : "posti prenotati"}. Info: ${TELEFONO}`,
     location: `${LUOGO}, ${PAESE}`,
   });
@@ -212,7 +216,7 @@ export function mailCliente(p: Rec, g: Giornata) {
 <td valign="middle" class="textcol" style="padding:18px 22px">
 <div style="font-family:${MONO};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${CENERE}">${esc(giornoSett(g.data))}</div>
 <div style="font-family:${DISPLAY};font-size:30px;line-height:32px;font-weight:800;text-transform:uppercase;color:${FUMO};margin:4px 0 8px">${esc(g.titolo)}</div>
-<div style="font-family:${TESTO};font-size:16px;line-height:22px;color:${TESTO_2}">Orari pista ${ORARI}<br>${LUOGO} · ${PAESE}</div>
+<div style="font-family:${TESTO};font-size:16px;line-height:22px;color:${TESTO_2}">${fascia(g) ? `Fascia oraria <strong style="color:${FUMO}">${fascia(g)}</strong>` : `Orari pista ${ORARI}`}<br>${LUOGO} · ${PAESE}</div>
 </td>
 </tr></table>
 </td></tr>
@@ -220,6 +224,7 @@ export function mailCliente(p: Rec, g: Giornata) {
 <tr><td class="px" style="padding:10px 36px 4px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 ${riga("Prenotato da", esc(p.nome))}
+${riga("Cosa fai", tipoTesto(p.tipo))}
 ${riga("Posti", `${posti}`)}
 ${riga("Prezzo a persona", euro(g.prezzo_cent))}
 ${riga(pagata ? "Pagato online" : "Totale", `<span style="font-family:${DISPLAY};font-size:26px;font-weight:900;color:${pagata ? VERDE : FUMO}">${totale}</span>`, true)}
@@ -228,7 +233,7 @@ ${riga(pagata ? "Pagato online" : "Totale", `<span style="font-family:${DISPLAY}
 </td></tr>
 
 <tr><td class="px" style="padding:26px 36px 6px">
-${dueBottoni(pulsante("📅&nbsp; Aggiungi al calendario", linkCalendario(g.data, g.titolo, posti), ROSA),
+${dueBottoni(pulsante("📅&nbsp; Aggiungi al calendario", linkCalendario(g.data, g.titolo, posti, g), ROSA),
     pulsante("📍&nbsp; Come arrivare", MAPPA, NERO, FUMO, FUMO))}
 </td></tr>
 
@@ -254,7 +259,8 @@ ${dueBottoni(pulsante("📅&nbsp; Aggiungi al calendario", linkCalendario(g.data
 Ciao ${String(p.nome).trim()}, ci vediamo in pista!
 
 Giornata: ${g.titolo}
-Data: ${dataLunga(g.data)} (orari pista ${ORARI})
+Data: ${dataLunga(g.data)} (${fascia(g) ? `fascia ${fascia(g)}` : `orari pista ${ORARI}`})
+Cosa fai: ${tipoTesto(p.tipo)}
 Posti: ${posti}
 ${pagata ? "Pagato online" : "Totale"}: ${totale}
 ${pagata ? "Pagamento ricevuto." : "Il pagamento si fa direttamente in pista."}
@@ -299,7 +305,8 @@ ${dueBottoni(tel ? pulsante(`📞&nbsp; Chiama ${nomeProprio(String(p.nome))}`, 
 ${riga("Telefono", tel ? `<a href="${telLink}" style="color:${FUMO};text-decoration:none">${esc(tel)}</a>` : "—")}
 ${riga("Email", `<a href="mailto:${esc(p.email)}" style="color:${FUMO};text-decoration:none">${esc(p.email)}</a>`)}
 ${riga("Giornata", esc(g.titolo))}
-${riga("Data", esc(dataLunga(g.data)))}
+${riga("Data", esc(dataLunga(g.data) + (fascia(g) ? ` · ${fascia(g)}` : "")))}
+${riga("Cosa fa", tipoTesto(p.tipo))}
 ${riga("Posti", `${posti}`)}
 ${riga(pagata ? "Pagato online" : "Da incassare", `<span style="font-family:${DISPLAY};font-size:26px;font-weight:900;color:${pagata ? VERDE : GIALLO}">${euro(posti * g.prezzo_cent)}</span>`)}
 ${riga("Arrivata il", esc(oraRoma(String(p.creata_il ?? new Date().toISOString()))), true)}
@@ -336,12 +343,13 @@ ${String(p.nome).trim()} ha prenotato ${posti} ${posti === 1 ? "posto" : "posti"
 
 Telefono: ${tel || "—"}
 Email: ${p.email}
-Giornata: ${g.titolo}
+Giornata: ${g.titolo}${fascia(g) ? ` · ${fascia(g)}` : ""}
+Cosa fa: ${tipoTesto(p.tipo)}
 ${pagata ? "Pagato online" : "Da incassare"}: ${euro(posti * g.prezzo_cent)}
 
 La giornata: ${occupati} su ${g.posti_totali} posti prenotati, ne restano ${liberi}.
 Tutte le prenotazioni: ${SITO}/admin/`;
-  return { html, testo, oggetto: `🏁 ${String(p.nome).trim()} · ${posti} ${posti === 1 ? "posto" : "posti"} · ${dataLunga(g.data)}` };
+  return { html, testo, oggetto: `🏁 ${String(p.nome).trim()} · ${posti} ${posti === 1 ? "posto" : "posti"} · ${dataLunga(g.data)}${fascia(g) ? ` ${fascia(g)}` : ""} · ${p.tipo === "corso" ? "corso" : "pista"}` };
 }
 
 // ---------- invio ----------
@@ -376,7 +384,7 @@ Deno.serve(async (req) => {
   if (!diventaValida) return new Response("ok");
 
   const { data: g, error } = await supabase.from("giornate")
-    .select("data,titolo,prezzo_cent,posti_totali").eq("id", p.giornata_id).single();
+    .select("data,titolo,prezzo_cent,posti_totali,ora_inizio,ora_fine").eq("id", p.giornata_id).single();
   if (error || !g) {
     console.error("giornata", error);
     return new Response("giornata", { status: 500 });

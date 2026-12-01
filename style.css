@@ -575,3 +575,50 @@ h2 .slant{color:inherit}
 .nav ul a{white-space:nowrap}
 @media (min-width:881px) and (max-width:1200px){.nav ul{gap:14px}.nav ul a{font-size:13px;letter-spacing:.04em}}
 .legal-lang{margin:0 0 24px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--kerb);color:var(--smoke);font-size:15px}
+
+/* ===== Immagini editoriali (foto drone + atmosfera drift) ===== */
+.media-frame.pic img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){.media-frame.pic:hover img{transform:scale(1.04)}}
+
+/* card servizi in home: foto in testa a tutta larghezza della card */
+.svc-pic{--p:clamp(24px,3.5vw,40px);margin:calc(var(--p)*-1) calc(var(--p)*-1) 6px;aspect-ratio:16/8;border:0;border-bottom:2px solid var(--line)}
+.svc-pic img{filter:saturate(.92) contrast(1.05)}
+.svc:nth-child(even) .svc-pic::before{background:var(--blue-hi)}
+@media (max-width:760px){.svc-pic{aspect-ratio:16/9}}
+
+/* striscia fotografica a tutta larghezza sotto l'intestazione di pagina */
+.photo-band{position:relative;margin:0;height:clamp(220px,34vw,440px);overflow:hidden;background:#000;border-bottom:1px solid var(--line)}
+.photo-band img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-band::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,14,.25),transparent 30%,transparent 55%,rgba(11,11,14,.9));pointer-events:none}
+.photo-band figcaption{position:absolute;z-index:1;left:0;right:0;bottom:0;padding-bottom:16px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash)}
+.photo-band figcaption b{color:#ff5cb5;font-weight:500;margin-right:12px}
+
+/* due foto asimmetriche sfalsate */
+.duo{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(12px,2vw,20px);align-items:start;margin-top:clamp(40px,6vw,72px)}
+.duo .a{aspect-ratio:16/10}
+.duo .b{aspect-ratio:4/5;margin-top:clamp(40px,7vw,96px)}
+.duo.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}
+.duo.rev .b{order:-1;margin-top:0;aspect-ratio:4/4.4}
+.duo.rev .a{margin-top:clamp(40px,7vw,96px)}
+@media (max-width:760px){.duo,.duo.rev{grid-template-columns:1fr 1fr}.duo .a,.duo.rev .a{grid-column:1/-1;margin-top:0;aspect-ratio:16/10}.duo .b,.duo.rev .b{grid-column:1/-1;order:0;margin-top:0;aspect-ratio:16/9;width:78%;justify-self:end}}
+
+/* foto larga dentro una sezione */
+.wide-pic{aspect-ratio:21/8;margin:0 0 clamp(28px,4vw,44px)}
+@media (max-width:760px){.wide-pic{aspect-ratio:16/10}}
+
+/* colonna sinistra della storia (pista) */
+.story-side{display:grid;gap:clamp(24px,4vw,40px);min-width:0}
+.story-pic{aspect-ratio:4/3}
+
+/* foto affiancata ai passi (prenota) e all'arrivo (orari) */
+.with-pic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.with-pic .media-frame{aspect-ratio:4/3}
+@media (max-width:820px){.with-pic{grid-template-columns:1fr}.with-pic .media-frame{aspect-ratio:16/10}}
+.arrive{margin-top:clamp(28px,4vw,44px);aspect-ratio:21/7}
+@media (max-width:760px){.arrive{aspect-ratio:16/10}}
+
+/* fascia CTA con foto di sfondo */
+.cta-band.has-photo{position:relative;isolation:isolate;overflow:hidden;background:#000;padding-block:clamp(80px,12vw,150px)}
+.cta-band .cta-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;z-index:-2}
+.cta-band.has-photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,rgba(236,30,143,.93) 0%,rgba(155,43,214,.72) 45%,rgba(26,51,217,.35) 100%)}
+@media (max-width:640px){.cta-band.has-photo::before{background:linear-gradient(160deg,rgba(236,30,143,.92),rgba(155,43,214,.8) 60%,rgba(26,51,217,.6))}}

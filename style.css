@@ -622,3 +622,9 @@ h2 .slant{color:inherit}
 .cta-band .cta-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;z-index:-2}
 .cta-band.has-photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,rgba(236,30,143,.93) 0%,rgba(155,43,214,.72) 45%,rgba(26,51,217,.35) 100%)}
 @media (max-width:640px){.cta-band.has-photo::before{background:linear-gradient(160deg,rgba(236,30,143,.92),rgba(155,43,214,.8) 60%,rgba(26,51,217,.6))}}
+
+/* video del drone al posto del tracciato animato nella home */
+.hero-video{position:relative;aspect-ratio:16/10;overflow:hidden;border:2px solid var(--line);background:#000}
+.hero-video::before{content:"";position:absolute;left:0;top:0;width:44px;height:6px;background:var(--kerb);z-index:2}
+.hero-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(11,11,14,.45));pointer-events:none}
+.hero-video video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%}

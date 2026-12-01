@@ -628,3 +628,9 @@ h2 .slant{color:inherit}
 .hero-video::before{content:"";position:absolute;left:0;top:0;width:44px;height:6px;background:var(--kerb);z-index:2}
 .hero-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(11,11,14,.45));pointer-events:none}
 .hero-video video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+
+/* orari: solo il riquadro informazioni, su una riga */
+.md-top.solo{grid-template-columns:1fr}
+.md-top.solo .md-info{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}
+.md-top.solo .md-info div{padding:24px 22px}
+@media (max-width:900px){.md-top.solo .md-info{grid-template-columns:1fr 1fr}}

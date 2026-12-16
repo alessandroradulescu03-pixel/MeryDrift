@@ -108,7 +108,7 @@
     if(cerca){
       var n=lista.reduce(function(s,g){return s+g.prenotazioni.filter(trovato).length;},0);
       $('adMsg').textContent=n?('Trovate '+n+(n===1?' prenotazione':' prenotazioni')+' per «'+cerca.trim()+'» (anche nelle giornate passate)'):'Nessun cliente trovato con «'+cerca.trim()+'». Controlla come l\'hai scritto.';
-      lista.forEach(function(g){box.appendChild(scheda(g));});
+      gruppi(lista).forEach(function(gs){box.appendChild(gs.length>1?schedaGruppo(gs):scheda(gs[0]));});
       return;
     }
     if(!lista.length){
@@ -116,7 +116,65 @@
       return;
     }
     $('adMsg').textContent='';
-    lista.forEach(function(g){box.appendChild(scheda(g));});
+    gruppi(lista).forEach(function(gs){box.appendChild(gs.length>1?schedaGruppo(gs):scheda(gs[0]));});
+  }
+
+  // fasce dello stesso giorno e della stessa categoria = una sola scheda
+  function gruppi(lista){
+    var out=[],idx={};
+    lista.forEach(function(g){
+      var k=g.data+'|'+tipoG(g);
+      if(!(k in idx)){idx[k]=out.length;out.push([]);}
+      out[idx[k]].push(g);
+    });
+    out.forEach(function(gs){gs.sort(function(a,b){return min(a.ora_inizio||'00:00')-min(b.ora_inizio||'00:00');});});
+    return out;
+  }
+
+  function contatore(o,tot,liberi,chiusa,etichetta){
+    var num=el('div','ad-count');
+    var big=el('p','ad-count-big');big.appendChild(el('b',null,o));big.appendChild(document.createTextNode(' su '+tot));
+    num.appendChild(big);
+    num.appendChild(el('p',null,etichetta));
+    num.appendChild(el('p','ad-free'+(liberi===0?' zero':''),chiusa?'Chiusa':liberi===0?'Tutto pieno':'Ne restano '+liberi));
+    return num;
+  }
+
+  // ---------- scheda con più fasce orarie ----------
+  function schedaGruppo(gs){
+    var g0=gs[0],tipo=tipoG(g0);
+    var tutteChiuse=gs.every(function(g){return !g.attiva;});
+    var stessoNome=gs.every(function(g){return g.titolo===g0.titolo&&g.prezzo_cent===g0.prezzo_cent;});
+    var card=el('article','ad-day ad-group t-'+tipo+(tutteChiuse?' off':''));
+
+    var head=el('header','ad-day-head'),t=el('div');
+    t.appendChild(el('h2',null,giorno(g0.data)));
+    t.appendChild(el('p','ad-day-tipo t-'+tipo,TIPI[tipo]));
+    t.appendChild(el('p','ad-day-name',(stessoNome?g0.titolo+' · '+euro(g0.prezzo_cent)+' a persona · ':'')+gs.length+' fasce orarie'));
+    head.appendChild(t);
+    var o=0,tot=0,lib=0;
+    gs.forEach(function(g){var x=occupati(g);o+=x;if(g.attiva){tot+=g.posti_totali;lib+=Math.max(0,g.posti_totali-x);}});
+    head.appendChild(contatore(o,tot,lib,tutteChiuse,'posti prenotati in tutto'));
+    card.appendChild(head);
+
+    var wrap=el('div','ad-slots');
+    gs.forEach(function(g){
+      var s=el('section','ad-slot t-'+tipo+(g.attiva?'':' off'));
+      var sh=el('div','ad-slot-head'),l=el('div');
+      l.appendChild(el('p','ad-slot-time','🕒 '+(fascia(g)||'Tutto il giorno')));
+      if(!stessoNome)l.appendChild(el('p','ad-slot-name',g.titolo+' · '+euro(g.prezzo_cent)+' a persona'));
+      sh.appendChild(l);
+      var x=occupati(g),r=el('div','ad-slot-num'),c=el('p','ad-slot-count');
+      c.appendChild(el('b',null,x));c.appendChild(document.createTextNode(' su '+g.posti_totali));
+      r.appendChild(c);
+      var lb=Math.max(0,g.posti_totali-x);
+      r.appendChild(el('p','ad-free'+(lb===0||!g.attiva?' zero':''),!g.attiva?'Chiusa':lb===0?'Tutto pieno':'Ne restano '+lb));
+      sh.appendChild(r);s.appendChild(sh);
+      corpo(g,s);
+      wrap.appendChild(s);
+    });
+    card.appendChild(wrap);
+    return card;
   }
 
   // ---------- scheda di una giornata ----------
@@ -132,20 +190,22 @@
     t.appendChild(el('p','ad-day-tipo t-'+tipoG(g),TIPI[tipoG(g)]));
     t.appendChild(el('p','ad-day-name',g.titolo+' · '+euro(g.prezzo_cent)+' a persona'));
     head.appendChild(t);
-    var num=el('div','ad-count');
-    var big=el('p','ad-count-big');big.appendChild(el('b',null,o));big.appendChild(document.createTextNode(' su '+g.posti_totali));
-    num.appendChild(big);
-    num.appendChild(el('p',null,'posti prenotati'));
-    num.appendChild(el('p','ad-free'+(liberi===0?' zero':''),liberi===0?'Tutto pieno':'Ne restano '+liberi));
-    head.appendChild(num);
+    head.appendChild(contatore(o,g.posti_totali,liberi,false,'posti prenotati'));
     card.appendChild(head);
+    corpo(g,card);
+    return card;
+  }
+
+  // chiusura, persone e pulsanti di una giornata o di una fascia
+  function corpo(g,card){
+    var nome=fascia(g)&&card.classList.contains('ad-slot')?'fascia':'giornata';
 
     if(!g.attiva){
       var chiusa=el('div','ad-closed');
       if(g.motivo_chiusura){
-        chiusa.appendChild(el('p',null,'Giornata chiusa. Sul sito la gente vede: «Chiusa · '+g.motivo_chiusura+'».'));
+        chiusa.appendChild(el('p',null,(nome==='fascia'?'Fascia chiusa':'Giornata chiusa')+'. Sul sito la gente vede: «Chiusa · '+g.motivo_chiusura+'».'));
       }else{
-        chiusa.appendChild(el('p',null,'Prenotazioni chiuse: sul sito questa giornata non si vede.'));
+        chiusa.appendChild(el('p',null,'Prenotazioni chiuse: sul sito questa '+nome+' non si vede.'));
       }
       var vive=g.prenotazioni.filter(function(x){return x.stato==='confermata'||x.stato==='pagata';});
       if(vive.length)chiusa.appendChild(btn('ad-btn','✉️  Avvisa le '+vive.length+' persone prenotate',function(){avvisa(g,vive);}));
@@ -183,11 +243,10 @@
       foot.appendChild(btn('ad-btn','🖨  Stampa l\'elenco',function(){stampa(g);}));
       foot.appendChild(btn('ad-btn','📥  Scarica in Excel',function(){esporta(g);}));
     }
-    foot.appendChild(btn('ad-btn','✏️  Modifica giornata',function(){inModifica[g.id]=!inModifica[g.id];disegna();}));
+    foot.appendChild(btn('ad-btn','✏️  Modifica '+nome,function(){inModifica[g.id]=!inModifica[g.id];disegna();}));
     card.appendChild(foot);
 
     if(inModifica[g.id])card.appendChild(modifica(g));
-    return card;
   }
 
   function persona(g,x){
@@ -232,7 +291,7 @@
   // ---------- modifica giornata ----------
   function modifica(g){
     var f=el('form','ad-edit');f.noValidate=true;
-    f.appendChild(el('h3',null,'Modifica giornata'));
+    f.appendChild(el('h3',null,fascia(g)?'Modifica fascia '+fascia(g):'Modifica giornata'));
     var box=el('div','ad-fields');
     function campo(lab,val,tipo,attrs){
       var w=el('div','field'),id='e-'+g.id+'-'+tipo+lab.length;
@@ -316,7 +375,7 @@
   }
 
   async function elimina(g){
-    if(!confirm('Vuoi davvero eliminare la giornata di '+giorno(g.data)+'?'))return;
+    if(!confirm('Vuoi davvero eliminare '+(fascia(g)?'la fascia '+fascia(g)+' di ':'la giornata di ')+giorno(g.data)+'?'))return;
     var r=await sb.from('giornate').delete().eq('id',g.id);
     if(r.error){toast('Non posso eliminarla: qualcuno ha già prenotato.',true);carica();return;}
     dati=dati.filter(function(x){return x.id!==g.id;});disegna();toast('Giornata eliminata');

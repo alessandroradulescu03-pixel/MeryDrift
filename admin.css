@@ -140,3 +140,25 @@
 .ad-p-tipo.t-corso{color:#aab4ff}
 .ad-split{font-size:17px;color:#c9ccd2;margin:12px 0 0}
 .ad-fascia select{width:auto;flex:1 1 240px;padding:12px}
+
+/* più fasce dello stesso giorno e categoria: una scheda, una riga per fascia */
+.ad-day.t-corso{border-top-color:var(--blue-hi)}
+.ad-day.ad-group.off{border-top-color:#5a5a66}
+.ad-slots{display:grid;gap:12px}
+.ad-slot{background:var(--asphalt);border:2px solid #3a3a46;border-left:6px solid var(--kerb);padding:14px 18px;display:grid;gap:12px}
+.ad-slot.t-corso{border-left-color:var(--blue-hi)}
+.ad-slot.off{border-left-color:#5a5a66}
+.ad-slot-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 20px}
+.ad-slot-time{font-family:var(--font-display);font-weight:800;font-size:clamp(26px,4.5vw,34px);line-height:1;font-variant-numeric:tabular-nums}
+.ad-slot-name{font-size:17px;color:#c9ccd2;margin-top:6px}
+.ad-slot-num{text-align:right}
+.ad-slot-count{font-family:var(--font-display);font-weight:800;font-size:20px;text-transform:uppercase;line-height:1}
+.ad-slot-count b{font-size:32px;font-weight:900;color:var(--blue-hi)}
+.ad-slot .ad-free{font-size:16px}
+.ad-slot.off .ad-slot-time,.ad-slot.off .ad-slot-count{opacity:.6}
+.ad-slot .ad-empty{border:0;padding:0;font-size:17px;color:#9ca1a9}
+.ad-slot .ad-foot{border-top-width:1px;padding-top:12px}
+.ad-slot .ad-btn{min-height:46px;font-size:17px;padding:10px 14px}
+.ad-slot .ad-person{padding:12px 14px}
+@media (max-width:560px){.ad-slot-num{text-align:left}}
+.ad-slot .ad-empty+.ad-foot{border-top:0;padding-top:0}

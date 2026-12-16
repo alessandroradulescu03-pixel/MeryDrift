@@ -1,8 +1,8 @@
 /* Pagina Prenota: legge le giornate da Supabase, disegna il calendario e salva le prenotazioni */
 (function(){
   // ---------- configurazione ----------
-  var SB_URL='https://dcjqhleaevdjijjdqovs.supabase.co';
-  var SB_KEY='sb_publishable_1Fhv9LdqgTjoqqBKdKYGIg_AONI8Flr'; // chiave pubblica: può stare nel sito
+  var SB_URL='https://klyeyqkdlndhmpqitpro.supabase.co';
+  var SB_KEY='sb_publishable_FeisVJRvuwNEtSrGUNeE-w_EVaFysid'; // chiave pubblica: può stare nel sito
   var POCHI=5; // sotto questa soglia il giorno diventa "ultimi posti"
 
   // lingua del sito (i18n.js): T() traduce i testi, {x} = parti che cambiano

@@ -1,7 +1,7 @@
 /* Area riservata Mery Drift: pensata per essere semplicissima da usare */
 (function(){
-  var SB_URL='https://dcjqhleaevdjijjdqovs.supabase.co';
-  var SB_KEY='sb_publishable_1Fhv9LdqgTjoqqBKdKYGIg_AONI8Flr';
+  var SB_URL='https://klyeyqkdlndhmpqitpro.supabase.co';
+  var SB_KEY='sb_publishable_FeisVJRvuwNEtSrGUNeE-w_EVaFysid';
   var sb=window.supabase.createClient(SB_URL,SB_KEY);
 
   var MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
